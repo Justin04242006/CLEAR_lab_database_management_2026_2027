@@ -2458,5 +2458,21 @@ dbExecute(con, "CREATE TABLE EPA_trigger_pulls(
 ```
 
 
+12/10/26: I realized that I had forgotten to set the date thresholds for the sensor_activity_status column in EPA_sensor_information. This was not a major concern for EPA sensors since the usage of the AirNow API is free, eliminating the concern of conserving API points. However, I added the thresholds to be consistent with the hyperlocal networks.
+
+```{r, eval=FALSE}
+
+
+for(i in EPA_sensor_information$site_name){
+  query<-"UPDATE EPA_sensor_information 
+  SET sensor_activity_status=CASE WHEN
+  last_seen >= DATEADD(day, -30, CAST(GETDATE() AS DATE))
+        THEN 'Active'
+      ELSE 'Inactive'
+    END
+  WHERE sensor_index = ?"
+  
+  dbExecute(con, query, params = list(i))
+}
 
 
